@@ -1,67 +1,65 @@
 const STAFF_API_BASE = 'https://sankara-id.vercel.app';
 
-const BADGE_REGISTRY = {
-  'SNL-ID-001': { dbId: 1, displayCode: 'SNL-ID-001' },
-  'SNL-ID-002': { dbId: 2, displayCode: 'SNL-ID-002' },
-  'SNL-ID-016': { dbId: 16, displayCode: 'SNL-ID-016' },
-  'SNL-ID-080': { dbId: 3, displayCode: 'SNL-ID-080' },
-  'SNL-ID-081': { dbId: 15, displayCode: 'SNL-ID-081' },
-  'SNL-ID-082': { dbId: 11, displayCode: 'SNL-ID-082' },
-  'SNL-ID-083': { dbId: 14, displayCode: 'SNL-ID-083' },
-  'SNL-ID-084': { dbId: 9, displayCode: 'SNL-ID-084' },
-  'SNL-ID-085': { dbId: 7, displayCode: 'SNL-ID-085' },
-  'SNL-ID-086': { dbId: 5, displayCode: 'SNL-ID-086' },
-  'SNL-ID-088': { dbId: 17, displayCode: 'SNL-ID-088' },
-  'SNL-ID-089': { dbId: 6, displayCode: 'SNL-ID-089' },
-  'SNL-ID-090': { dbId: 12, displayCode: 'SNL-ID-090' },
-  'SNL-ID-091': { dbId: 13, displayCode: 'SNL-ID-091' },
-  'SNL-ID-092': { dbId: 8, displayCode: 'SNL-ID-092' },
-  'SNL-ID-095': { dbId: 4, displayCode: 'SNL-ID-095' },
-  'SNL-ID-096': { dbId: null, displayCode: 'SNL-ID-096' },
-  'SNL-ID-097': { dbId: 10, displayCode: 'SNL-ID-097' },
-  'SNL-ID-098': { dbId: null, displayCode: 'SNL-ID-098' },
-  'SNL-ID-099': { dbId: null, displayCode: 'SNL-ID-099' },
-  // Legacy SANK-ID-* aliases normalized to SNL-ID-*
-  'SANK-ID-001': { dbId: 1, displayCode: 'SNL-ID-001' },
-  'SANK-ID-016': { dbId: 16, displayCode: 'SNL-ID-016' },
-  'SANK-ID-0016': { dbId: 16, displayCode: 'SNL-ID-016' },
-  'SANK-ID-096': { dbId: null, displayCode: 'SNL-ID-096' },
-  'SANK-ID-097': { dbId: 10, displayCode: 'SNL-ID-097' },
-  'SANK-ID-098': { dbId: null, displayCode: 'SNL-ID-098' },
-  'SANK-ID-099': { dbId: null, displayCode: 'SNL-ID-099' },
+// Legacy numeric IDs (from older 1..17 numbering) mapped to their official SNL-ID-XXX numeric IDs
+const LEGACY_DB_ID_MAP = {
+  1: { dbId: 1, displayCode: 'SNL-ID-001' },
+  2: { dbId: 2, displayCode: 'SNL-ID-002' },
+  3: { dbId: 80, displayCode: 'SNL-ID-080' },
+  4: { dbId: 95, displayCode: 'SNL-ID-095' },
+  5: { dbId: 86, displayCode: 'SNL-ID-086' },
+  6: { dbId: 89, displayCode: 'SNL-ID-089' },
+  7: { dbId: 85, displayCode: 'SNL-ID-085' },
+  8: { dbId: 92, displayCode: 'SNL-ID-092' },
+  9: { dbId: 84, displayCode: 'SNL-ID-084' },
+  10: { dbId: 97, displayCode: 'SNL-ID-097' },
+  11: { dbId: 82, displayCode: 'SNL-ID-082' },
+  12: { dbId: 90, displayCode: 'SNL-ID-090' },
+  13: { dbId: 91, displayCode: 'SNL-ID-091' },
+  14: { dbId: 83, displayCode: 'SNL-ID-083' },
+  15: { dbId: 81, displayCode: 'SNL-ID-081' },
+  16: { dbId: 100, displayCode: 'SNL-ID-100' },
+  17: { dbId: 88, displayCode: 'SNL-ID-088' },
 };
 
-const DB_ID_TO_BADGE = Object.values(BADGE_REGISTRY).reduce((acc, entry) => {
-  if (entry.dbId !== null && !acc[entry.dbId]) {
-    acc[entry.dbId] = entry.displayCode;
-  }
-  return acc;
-}, {});
+const ALIAS_REGISTRY = {
+  'SNL-ID-016': { dbId: 100, displayCode: 'SNL-ID-100' },
+  'SANK-ID-016': { dbId: 100, displayCode: 'SNL-ID-100' },
+  'SANK-ID-0016': { dbId: 100, displayCode: 'SNL-ID-100' },
+};
 
 function resolveScannedCode(rawParam) {
   const normalized = (rawParam || '').trim().toUpperCase();
   if (!normalized) return null;
 
-  if (Object.prototype.hasOwnProperty.call(BADGE_REGISTRY, normalized)) {
-    return BADGE_REGISTRY[normalized];
+  if (Object.prototype.hasOwnProperty.call(ALIAS_REGISTRY, normalized)) {
+    return ALIAS_REGISTRY[normalized];
   }
 
-  const numericMatch = normalized.match(/^(?:(?:SNL|SANK)-ID-)?0*([1-9]\d*)$/i);
-  if (numericMatch) {
-    const dbId = parseInt(numericMatch[1], 10);
-    const displayCode =
-      DB_ID_TO_BADGE[dbId] || `SNL-ID-${String(dbId).padStart(3, '0')}`;
+  // Match explicit SNL-ID-XXX or SANK-ID-XXX badge codes (e.g. SNL-ID-001, SNL-ID-080, SNL-ID-100, or newly added SNL-ID-101)
+  const badgeMatch = normalized.match(/^(?:SNL|SANK)-ID-0*([1-9]\d*)$/i);
+  if (badgeMatch) {
+    const dbId = parseInt(badgeMatch[1], 10);
+    const displayCode = `SNL-ID-${String(dbId).padStart(3, '0')}`;
     return { dbId, displayCode };
+  }
+
+  // Match bare numeric IDs (e.g. ?id=1, ?id=80, ?id=100)
+  const numericMatch = normalized.match(/^0*([1-9]\d*)$/);
+  if (numericMatch) {
+    const num = parseInt(numericMatch[1], 10);
+    if (Object.prototype.hasOwnProperty.call(LEGACY_DB_ID_MAP, num)) {
+      return LEGACY_DB_ID_MAP[num];
+    }
+    return {
+      dbId: num,
+      displayCode: `SNL-ID-${String(num).padStart(3, '0')}`,
+    };
   }
 
   return null;
 }
 
 async function verifyStaffId(resolved) {
-  if (resolved.dbId === null) {
-    return { status: 'verified', badgeCode: resolved.displayCode };
-  }
-
   try {
     const res = await fetch(`${STAFF_API_BASE}/staff/verify/${resolved.dbId}`, {
       headers: { Accept: 'application/json' },
@@ -71,7 +69,7 @@ async function verifyStaffId(resolved) {
       const data = await res.json();
       return {
         status: data && data.is_active ? 'verified' : 'inactive',
-        badgeCode: resolved.displayCode,
+        badgeCode: (data && data.badge_id) || resolved.displayCode,
       };
     }
 
@@ -98,7 +96,7 @@ async function verifyStaffId(resolved) {
         const isActive = Boolean(data2 && data2.is_active);
         return {
           status: isActive ? 'verified' : 'inactive',
-          badgeCode: resolved.displayCode,
+          badgeCode: (data2 && data2.badge_id) || resolved.displayCode,
         };
       }
 
@@ -388,4 +386,3 @@ export function renderVerifyScreen() {
   runVerification();
   return container;
 }
-
