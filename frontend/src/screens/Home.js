@@ -829,73 +829,47 @@ export function renderHomeScreen() {
   const homeRoot = document.createElement('div');
   homeRoot.className = 'home-root';
 
-  // 1. HERO SECTION
+  // 1. HERO SECTION — Light 3D Flagship Interactive Showroom (keeping all existing pictures)
   const heroSec = document.createElement('section');
-  heroSec.className = 'hero-sec';
-  
-  // Dynamic Background Images fading behind the green gradient overlay
-  const bgImages = [
-    '/assets/hero.png',
-    '/assets/hero2.png',
-    '/assets/hero3.png',
-    '/assets/hero4.png',
-    '/assets/hero5.png',
-    '/assets/hero6.png'
-  ];
-  let currentBgIndex = 0;
-  heroSec.style.backgroundImage = `url(${bgImages[currentBgIndex]})`;
-  heroSec.style.backgroundSize = 'cover';
-  heroSec.style.backgroundPosition = 'center';
-  heroSec.style.transition = 'background-image 1.5s ease-in-out';
-  
-  const bgInterval = setInterval(() => {
-    if (!document.body.contains(heroSec)) {
-      clearInterval(bgInterval);
-      return;
-    }
-    currentBgIndex = (currentBgIndex + 1) % bgImages.length;
-    heroSec.style.backgroundImage = `url(${bgImages[currentBgIndex]})`;
-  }, 600000); // 10 minutes interval
+  heroSec.className = 'hero-sec flagship-hero';
 
-  // Slideshow Logic for the Machinery Slides
+  // Existing machinery slides — zero picture changes
   const machinerySlides = [
-    { id: 'slide-lovol-754', src: '/assets/hero_slides/LOVOL-754.webp', label: 'LOVOL 754' },
-    { id: 'slide-lovol-754-front', src: '/assets/hero_slides/LOVOL754FRONT.webp', label: 'LOVOL 754 FRONT' },
-    { id: 'slide-lovol-back', src: '/assets/hero_slides/LOVOLBACK.webp', label: 'LOVOL BACK' },
-    { id: 'slide-mf375', src: '/assets/hero_slides/MF375.webp', label: 'MF 375' },
-    { id: 'slide-rg108-plus', src: '/assets/hero_slides/RG108%2B.webp', label: 'RG108+' },
-    { id: 'slide-rg108-side', src: '/assets/hero_slides/RG108-SIDE.webp', label: 'RG108 SIDE' },
-    { id: 'slide-rk904', src: '/assets/hero_slides/RK904.webp', label: 'RK 904' },
-    { id: 'slide-rk904-side', src: '/assets/hero_slides/RK904SIDE.webp', label: 'RK 904 SIDE' },
-    { id: 'slide-zl110-s', src: '/assets/hero_slides/ZL110-S.webp', label: 'ZL110-S' },
-    { id: 'slide-zl110', src: '/assets/hero_slides/ZL110.webp', label: 'ZL 110' },
-    { id: 'slide-tiller', src: '/assets/hero_slides/tiller.webp', label: 'TILLER' }
+    { id: 'slide-lovol-754', src: '/assets/hero_slides/LOVOL-754.webp', label: 'LOVOL 754', title: 'LOVOL 754 · 75 HP 4WD', pto: '540/1000 · 2,200 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-lovol-754-front', src: '/assets/hero_slides/LOVOL754FRONT.webp', label: 'LOVOL 754 FRONT', title: 'LOVOL 754 · Front View', pto: '540/1000 · 2,200 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-lovol-back', src: '/assets/hero_slides/LOVOLBACK.webp', label: 'LOVOL BACK', title: 'LOVOL 754 · Rear Hitch', pto: '3-Point Cat II · 2,200 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-mf375', src: '/assets/hero_slides/MF375.webp', label: 'MF 375', title: 'MF 375 · 75 HP 2WD/4WD', pto: '540 RPM · 2,140 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-rg108-plus', src: '/assets/hero_slides/RG108+.webp', label: 'RG108+', title: 'RG108+ · 108 HP Harvester', pto: 'Hydrostatic · 3,400 L', stock: 'In Stock · Kano' },
+    { id: 'slide-rg108-side', src: '/assets/hero_slides/RG108-SIDE.webp', label: 'RG108 SIDE', title: 'RG108+ · Side Profile', pto: 'Hydrostatic · 3,400 L', stock: 'In Stock · Kano' },
+    { id: 'slide-rk904', src: '/assets/hero_slides/RK904.webp', label: 'RK 904', title: 'RK 904 · 90 HP 4WD', pto: '540/1000 · 2,600 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-rk904-side', src: '/assets/hero_slides/RK904SIDE.webp', label: 'RK 904 SIDE', title: 'RK 904 · Side Profile', pto: '540/1000 · 2,600 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-zl110-s', src: '/assets/hero_slides/ZL110-S.webp', label: 'ZL110-S', title: 'ZL110-S · 110 HP Heavy 4WD', pto: '540/1000 · 3,200 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-zl110', src: '/assets/hero_slides/ZL110.webp', label: 'ZL 110', title: 'ZL 110 · 110 HP Utility', pto: '540/1000 · 3,200 kg', stock: 'In Stock · Kano' },
+    { id: 'slide-tiller', src: '/assets/hero_slides/tiller.webp', label: 'TILLER', title: 'Heavy Rotary Tiller', pto: '540 RPM · High Tensile', stock: 'In Stock · Kano' }
   ];
-  
+
   let currentSlide = 0;
-  
+
   const updateActiveSlide = (index) => {
     currentSlide = index;
+    const activeData = machinerySlides[currentSlide];
+
     machinerySlides.forEach((slide, idx) => {
       const img = heroSec.querySelector(`#${slide.id}`);
       if (img) {
-        if (idx === currentSlide) {
-          img.classList.add('active');
-        } else {
-          img.classList.remove('active');
-          img.style.transform = ''; // Reset transform on inactive slides
-        }
+        img.classList.toggle('active', idx === currentSlide);
       }
     });
- 
-    // Update active label dot
-    const dots = heroSec.querySelectorAll('.view-dot');
-    dots.forEach((dot, idx) => {
-      if (idx === currentSlide) {
-        dot.classList.add('active');
-      } else {
-        dot.classList.remove('active');
-      }
+
+    const titleEl = heroSec.querySelector('#showroom-title');
+    const ptoEl = heroSec.querySelector('#spec-pto');
+    const stockEl = heroSec.querySelector('#spec-stock');
+    if (titleEl && activeData) titleEl.textContent = activeData.title;
+    if (ptoEl && activeData) ptoEl.textContent = activeData.pto;
+    if (stockEl && activeData) stockEl.textContent = activeData.stock;
+
+    heroSec.querySelectorAll('.flagship-model-btn').forEach((btn, idx) => {
+      btn.classList.toggle('active', idx === currentSlide);
     });
   };
 
@@ -906,140 +880,121 @@ export function renderHomeScreen() {
     }
     const nextIndex = (currentSlide + 1) % machinerySlides.length;
     updateActiveSlide(nextIndex);
-  }, 5000);
+  }, 5500);
 
-  // Canvas transparentizer helper
-  const makeImageTransparent = (imgElement, srcUrl) => {
-    const img = new Image();
-    img.src = srcUrl;
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      ctx.drawImage(img, 0, 0);
-      
-      const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imgData.data;
-      
-      // Filter white background pixels with saturation checking and edge feathering
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i+1];
-        const b = data[i+2];
-        
-        const maxVal = Math.max(r, g, b);
-        const minVal = Math.min(r, g, b);
-        const saturation = maxVal - minVal;
-        
-        // Only process neutral/gray/white backdrop pixels
-        if (saturation < 35) {
-          const brightness = (r + g + b) / 3;
-          if (brightness > 235) {
-            data[i+3] = 0; // Completely transparent
-          } else if (brightness > 190) {
-            // Smoothly feather anti-aliased edge values
-            const alpha = (brightness - 190) / 45; // 0 to 1
-            data[i+3] = Math.min(data[i+3], Math.round((1 - alpha) * 255));
-          }
-        }
-      }
-      ctx.putImageData(imgData, 0, 0);
-      imgElement.src = canvas.toDataURL();
-    };
-  };
-
-  // Bind transparency, interactivity, and selectors
+  // Bind 3D showroom interactivity, angle toggles, and terrain canvas
   setTimeout(() => {
-    // Process transparency on slides (Bypassed: new slides are already transparent PNGs)
-    /*
-    machinerySlides.forEach(slide => {
-      const img = heroSec.querySelector(`#${slide.id}`);
-      if (img) makeImageTransparent(img, slide.src);
-    });
-    */
+    const stage = heroSec.querySelector('#stage-3d');
+    const rig = heroSec.querySelector('#twin-rig');
+    const tCanvas = heroSec.querySelector('#terrain-canvas');
 
-    const container = heroSec.querySelector('.hero-visual');
-    if (!container) return;
-
-    // Direct click handler on view selector dots
-    const dots = container.querySelectorAll('.view-dot');
-    dots.forEach((dot, idx) => {
-      dot.onclick = (e) => {
+    heroSec.querySelectorAll('.flagship-model-btn').forEach((btn, idx) => {
+      btn.onclick = (e) => {
         e.stopPropagation();
         updateActiveSlide(idx);
       };
     });
 
-    const handleMove = (e) => {
-      const rect = container.getBoundingClientRect();
-      const clientX = e.clientX || (e.touches && e.touches[0].clientX);
-      const clientY = e.clientY || (e.touches && e.touches[0].clientY);
-      
-      if (!clientX || !clientY) return;
-
-      const x = clientX - rect.left;
-      const y = clientY - rect.top;
-      
-      // Rotate between -20deg and +20deg for deeper tactile response
-      const rotateX = -((y / rect.height) - 0.5) * 40;
-      const rotateY = ((x / rect.width) - 0.5) * 40;
-      
-      const activeSlide = container.querySelector('.visual-slide.active');
-      if (activeSlide) {
-        activeSlide.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.08)`;
-      }
-    };
-
-    const handleReset = () => {
-      const activeSlide = container.querySelector('.visual-slide.active');
-      if (activeSlide) {
-        activeSlide.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale(1)`;
-      }
-    };
-
-    container.addEventListener('mousemove', handleMove);
-    container.addEventListener('mouseleave', handleReset);
-    container.addEventListener('touchmove', handleMove, { passive: true });
-    container.addEventListener('touchend', handleReset);
+    if (stage && rig) {
+      const handleMove = (e) => {
+        const r = stage.getBoundingClientRect();
+        const clientX = e.clientX ?? (e.touches && e.touches[0].clientX);
+        const clientY = e.clientY ?? (e.touches && e.touches[0].clientY);
+        if (clientX == null || clientY == null) return;
+        const nx = (clientX - r.left) / r.width - 0.5;
+        const ny = (clientY - r.top) / r.height - 0.5;
+        rig.style.transform = `rotateX(${(-ny * 18).toFixed(1)}deg) rotateY(${(nx * 22).toFixed(1)}deg)`;
+      };
+      const handleReset = () => {
+        rig.style.transform = '';
+      };
+      stage.addEventListener('mousemove', handleMove);
+      stage.addEventListener('mouseleave', handleReset);
+      stage.addEventListener('touchmove', handleMove, { passive: true });
+      stage.addEventListener('touchend', handleReset);
+    }
   }, 100);
 
   heroSec.innerHTML = `
-    <div class="corp-hero-overlay" style="background: linear-gradient(135deg, rgba(3, 7, 18, 0.48) 0%, rgba(3, 7, 18, 0.38) 100%);"></div>
-    <div class="container hero-grid">
-      <div class="hero-content-block">
-        <div style="display: inline-flex; align-items: center; gap: 8px; background: rgba(220, 38, 38, 0.15); padding: 8px 16px; border-radius: 100px; border: 1px solid rgba(220, 38, 38, 0.2); margin-bottom: 25px;">
-          <span style="width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; box-shadow: 0 0 10px #3b82f6;"></span>
-          <span style="font-size: 0.75rem; font-weight: 800; letter-spacing: 1px; color: #3b82f6; text-transform: uppercase;">Heavy-Duty Mechanization</span>
-        </div>
-        <h1 class="hero-title-main">Engineering the Future of <span>Mechanized Farming</span></h1>
-        <p class="hero-desc">
-          We equip corporate agribusinesses and smallholder farms with robust machinery, high-capacity implements, and comprehensive after-sales services to modernize agricultural production.
+    <div class="container flagship-hero-container">
+      <!-- Left Public Brand Copy -->
+      <div class="flagship-hero-left">
+        <span class="flagship-hero-pill">
+          <span class="flagship-pulse-dot flagship-dot-sky"></span>
+          Heavy-Duty Mechanization
+        </span>
+        <h1 class="flagship-hero-title">
+          Engineering the Future of <span class="flagship-gradient-text">Mechanized Farming</span>
+        </h1>
+        <p class="flagship-hero-desc">
+          We equip corporate agribusinesses and smallholder farms across Nigeria with robust tractors, high-capacity implements, and certified after-sales support.
         </p>
-        <div style="display: flex; flex-wrap: wrap; gap: 15px;">
-          <a href="/product" data-route="products" class="btn-main-green">
-            Explore Machinery
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        <div class="flagship-hero-actions">
+          <a href="/product" data-route="products" class="flagship-btn-primary">
+            <span>Explore Machinery</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
           </a>
-          <a href="/contact" data-route="contact" class="btn-main-outline">Get a Quote</a>
+          <a href="/contact" data-route="contact" class="flagship-btn-secondary">Contact Sales</a>
+        </div>
+
+        <div class="flagship-hero-stats">
+          <div>
+            <span class="flagship-stat-val">1,400+</span>
+            <span class="flagship-stat-label">Units Delivered</span>
+          </div>
+          <div>
+            <span class="flagship-stat-val flagship-text-sky">36 States</span>
+            <span class="flagship-stat-label">Nationwide Reach</span>
+          </div>
+          <div>
+            <span class="flagship-stat-val flagship-text-emerald">24/7</span>
+            <span class="flagship-stat-label">Field Support</span>
+          </div>
         </div>
       </div>
-      
-      <div class="hero-visual" style="cursor: grab;">
-        <svg class="floating-gear-bg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="top:-50px; right:-20px; width:180px; height:180px;">
-          <path d="M50 25C36.19 25 25 36.19 25 50C25 63.81 36.19 75 50 75C63.81 75 75 63.81 75 50C75 36.19 63.81 25 50 25ZM50 67C40.61 67 33 59.39 33 50C33 40.61 40.61 33 50 33C59.39 33 67 40.61 67 50C67 59.39 59.39 67 50 67Z" fill="#3b82f6"/>
-        </svg>
-        <div class="machinery-shadow"></div>
-        
-        <!-- Dynamic transparent machinery slides -->
-        ${machinerySlides.map((slide, idx) => `
-          <img id="${slide.id}" class="visual-slide ${idx === 0 ? 'active' : ''}" src="${slide.src}" alt="${slide.label}">
-        `).join('')}
 
-        <div class="machinery-view-selector" style="display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; max-width: 95%; margin: 15px auto 0;">
-          ${machinerySlides.map((slide, idx) => `
-            <span class="view-dot ${idx === 0 ? 'active' : ''}" style="font-size: 0.62rem; padding: 4px 8px; margin: 1px;">${slide.label}</span>
-          `).join('')}
+      <!-- Right Interactive 3D Live Showroom Stage -->
+      <div class="flagship-glass-card flagship-showroom-card">
+        <div class="flagship-showroom-head">
+          <div>
+            <span class="flagship-mono-eyebrow">Interactive 3D Showroom</span>
+            <h2 id="showroom-title" class="flagship-showroom-title">${machinerySlides[0].title}</h2>
+          </div>
+          <div class="flagship-angle-group" aria-label="Showroom view mode">
+            <span class="flagship-angle-btn active">3D VIEW</span>
+          </div>
+        </div>
+
+        <div id="stage-3d" class="stage-3d flagship-stage-box">
+          <div id="twin-rig" data-angle="ISO" class="twin-rig flagship-twin-rig">
+            <div class="orbit-ring-1 flagship-orbit-1"></div>
+            <div class="orbit-ring-2 flagship-orbit-2"></div>
+
+            <div class="flagship-photo-frame">
+              ${machinerySlides.map((slide, idx) => `
+                <img id="${slide.id}" class="twin-photo flagship-visual-slide ${idx === 0 ? 'active' : ''}" src="${slide.src}" alt="${slide.label}">
+              `).join('')}
+              <div class="scan-laser flagship-scan-laser"></div>
+            </div>
+          </div>
+
+          <div class="flagship-spec-chip flagship-spec-tl">
+            <span class="flagship-spec-label flagship-text-sky">PTO &amp; LIFT</span>
+            <span id="spec-pto" class="flagship-spec-value">${machinerySlides[0].pto}</span>
+          </div>
+          <div class="flagship-spec-chip flagship-spec-br">
+            <span class="flagship-spec-label flagship-text-emerald">AVAILABILITY</span>
+            <span id="spec-stock" class="flagship-spec-value">${machinerySlides[0].stock}</span>
+          </div>
+        </div>
+
+        <div class="flagship-showroom-foot">
+          <div class="flagship-model-chips" role="group" aria-label="Select tractor model">
+            ${machinerySlides.map((slide, idx) => `
+              <button type="button" class="flagship-model-btn ${idx === 0 ? 'active' : ''}">${slide.label}</button>
+            `).join('')}
+          </div>
+          <span class="flagship-orbit-hint">Move cursor to orbit 3D view</span>
         </div>
       </div>
     </div>

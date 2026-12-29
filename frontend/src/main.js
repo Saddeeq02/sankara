@@ -182,7 +182,9 @@ window.navigate = function(routeName, pushState = true) {
 
 function hasVerifyQueryParam() {
   const params = new URLSearchParams(window.location.search);
-  return Boolean((params.get('id') || '').trim());
+  const raw = (params.get('id') || '').trim();
+  if (!raw) return false;
+  return /^(?:(?:SNL|SANK)-ID-)?\d+$/i.test(raw);
 }
 
 // Initial Navigation
