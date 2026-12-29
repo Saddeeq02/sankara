@@ -49,16 +49,52 @@ const routes = {
 };
 
 const metaData = {
-  home: { title: 'Home | Sankara Nigeria Limited', desc: 'Premium agricultural machinery, tractors, and mechanization solutions.' },
-  about: { title: 'About Us | Sankara Nigeria Limited', desc: 'Powering Nigeria\'s modern farming with premium agricultural machinery since 1986.' },
-  products: { title: 'Our Equipment-Line | Sankara', desc: 'Browse our high-performance Massey Ferguson tractors and farm implements.' },
-  contact: { title: 'Get in Touch | Sankara Nigeria Limited', desc: 'Contact our sales and support teams for machinery inquiries and partnerships.' },
-  services: { title: 'Professional Services | Sankara', desc: 'Training, maintenance, and technical support for large-scale agricultural projects.' },
-  gallery: { title: 'Media Gallery | Sankara Nigeria Limited', desc: 'Visual journey of our exhibitions, workshops, and regional field visits.' },
-  activities: { title: 'Corporate Activities | Sankara', desc: 'Tracking our impactful agricultural workshops and government partnerships.' },
-  verify: { title: 'Staff ID Verification | Sankara Nigeria Limited', desc: 'Official QR verification portal for Sankara Nigeria Limited staff ID cards.' },
-  'admin-login': { title: 'Admin Access | Sankara', desc: 'Secure login for Sankara Nigeria Limited management system.' },
-  'admin-users': { title: 'Admin Users | Sankara', desc: 'Manage system administrators and permissions.' },
+  home: {
+    title: 'Sankara Nigeria Limited | Tractors, Implements & Agricultural Machinery in Nigeria',
+    desc: 'In stock in Kano with nationwide delivery: LOVOL 754, Massey Ferguson MF 375, RK 904, Zoomlion harvesters, heavy-duty farm implements, and genuine OEM spare parts.',
+    robots: 'index, follow'
+  },
+  about: {
+    title: 'About Us | Sankara Nigeria Limited — Mechanizing Nigeria Since 1986',
+    desc: 'Learn how Sankara Nigeria Limited powers Nigerian agribusinesses and smallholder farms from Kano with certified tractors, implements, and technical support since 1986.',
+    robots: 'index, follow'
+  },
+  products: {
+    title: 'Tractors, Harvesters & Farm Implements in Kano | Sankara Nigeria Limited',
+    desc: 'Explore LOVOL 754, MF 375, RK 904, ZL 110, RG108+ harvesters, rotary tillers, disc ploughs, and genuine spare parts in stock in Kano for nationwide delivery.',
+    robots: 'index, follow'
+  },
+  contact: {
+    title: 'Contact Sales & Request a Quote | Sankara Nigeria Limited',
+    desc: 'Get in touch with Sankara Nigeria Limited in Kano for tractor pricing, fleet quotes, spare parts inquiries, and agricultural mechanization partnerships.',
+    robots: 'index, follow'
+  },
+  services: {
+    title: 'After-Sales Maintenance, Spare Parts & Training | Sankara Nigeria Limited',
+    desc: 'Certified operator training, preventive maintenance, OEM spare parts supply, and 24/7 technical field support for farms across Nigeria.',
+    robots: 'index, follow'
+  },
+  gallery: {
+    title: 'Media Gallery & Exhibitions | Sankara Nigeria Limited',
+    desc: 'See photos from Sankara Nigeria Limited machinery exhibitions, Lovol technical workshops, facility tours, and field demonstrations.',
+    robots: 'index, follow'
+  },
+  activities: {
+    title: 'Corporate Activities & Workshops | Sankara Nigeria Limited',
+    desc: 'Follow Sankara Nigeria Limited agricultural workshops, international manufacturer visits, and mechanization partnerships across Nigeria.',
+    robots: 'index, follow'
+  },
+  verify: {
+    title: 'Staff ID Verification | Sankara Nigeria Limited',
+    desc: 'Official QR verification portal for Sankara Nigeria Limited staff ID cards.',
+    robots: 'noindex, nofollow'
+  },
+  'admin-login': { title: 'Admin Access | Sankara', desc: 'Secure login for Sankara Nigeria Limited management system.', robots: 'noindex, nofollow' },
+  'admin-dashboard': { title: 'Admin Dashboard | Sankara', desc: 'Sankara Nigeria Limited management dashboard.', robots: 'noindex, nofollow' },
+  'admin-products': { title: 'Manage Products | Sankara', desc: 'Manage Sankara products.', robots: 'noindex, nofollow' },
+  'admin-content': { title: 'Manage Content | Sankara', desc: 'Manage Sankara content.', robots: 'noindex, nofollow' },
+  'admin-inquiries': { title: 'Manage Inquiries | Sankara', desc: 'Manage Sankara inquiries.', robots: 'noindex, nofollow' },
+  'admin-users': { title: 'Admin Users | Sankara', desc: 'Manage system administrators and permissions.', robots: 'noindex, nofollow' },
 };
 
 const routeToPath = {
@@ -99,10 +135,29 @@ const pathToRoute = {
 };
 
 function updateMeta(routeName) {
-  const meta = metaData[routeName] || { title: 'Sankara Nigeria Limited', desc: 'Premium Machinery & Mechanization Solutions.' };
+  const meta = metaData[routeName] || {
+    title: 'Sankara Nigeria Limited | Agricultural Machinery & Tractors in Nigeria',
+    desc: 'Premium tractors, farm implements, and genuine OEM spare parts in Kano with nationwide delivery.',
+    robots: 'index, follow'
+  };
   document.title = meta.title;
-  const descTag = document.querySelector('meta[name="description"]');
-  if (descTag) descTag.setAttribute('content', meta.desc);
+
+  const setMetaAttr = (selector, attr, value) => {
+    const el = document.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+
+  const canonicalPath = routeName === 'home' ? '/' : (routeToPath[routeName] || '/');
+  const canonicalUrl = `https://www.sankaranigerialimited.com${canonicalPath}`;
+
+  setMetaAttr('meta[name="description"]', 'content', meta.desc);
+  setMetaAttr('meta[name="robots"]', 'content', meta.robots || 'index, follow');
+  setMetaAttr('link[rel="canonical"]', 'href', canonicalUrl);
+  setMetaAttr('meta[property="og:title"]', 'content', meta.title);
+  setMetaAttr('meta[property="og:description"]', 'content', meta.desc);
+  setMetaAttr('meta[property="og:url"]', 'content', canonicalUrl);
+  setMetaAttr('meta[name="twitter:title"]', 'content', meta.title);
+  setMetaAttr('meta[name="twitter:description"]', 'content', meta.desc);
 }
 
 window.navigate = function(routeName, pushState = true) {
